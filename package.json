@@ -1,0 +1,10 @@
+{
+  "name": "invarith-website",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tools/*.test.mjs",
+    "start": "node tools/serve.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
