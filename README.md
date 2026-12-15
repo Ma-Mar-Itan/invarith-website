@@ -46,6 +46,12 @@ Optional arrays are `sources` with objects containing `label` and a public HTTPS
 
 Run the build and tests above. Preview `research-log.html` and `research-log/<slug>.html`. The build generates both pages, recent work, links and sitemap entries. The empty log stays out of the sitemap. Update an existing record in place to preserve its permalink. Review the Git diff, commit the content, any approved figures and regenerated `docs/` together, then push to `main`. Verify the deployed article and its link from the log before sharing the URL.
 
+### Multi-experiment reports
+
+For a long report, use the common Research Log fields, `outcome` and an ordered `report` array in place of the five short article fields. A report covering several comparisons can use `Mixed`. Give each section a `heading` and `blocks`. Each block is a paragraph string, a `subheading` object, a figure object with `src`, `width`, `height`, `alt` and `caption`, or a table object with `caption` and `table`. The first row of the table contains column headings. Use a rectangular array of strings.
+
+The article displays the date and approved title. The summary appears on listings. Keep the text and illustrations free of links, internal paths and private metadata. Verify the published numbers and images against the approved source.
+
 ### Papers and projects
 
 These two collections also need a nonempty `sections` array with `heading` and `body` strings.

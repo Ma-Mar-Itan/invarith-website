@@ -71,6 +71,30 @@ test('Research Log rejects unchecked, incomplete and malformed entries',()=>{
   assert.throws(()=>collections([{...item,...change}]))
  }
 })
+test('Benchmark Report Number One is listed once and contains only public report material',()=>{
+ const slug='benchmark-report-number-one'
+ const file='research-log/'+slug+'.html'
+ const record=records.find(r=>r.slug===slug)
+ const html=read(file)
+ const title='Benchmark Report Number One'
+ assert.equal(record.title,title)
+ assert.ok(html.includes('<title>'+title+' — Invarith</title>'))
+ assert.ok(html.includes('<h1>'+title+'</h1>'))
+ assert.ok(html.includes('<link rel="canonical" href="'+origin+file+'">'))
+ const listing=read('research-log.html')
+ assert.equal(listing.split('href="'+file+'"').length-1,1)
+ assert.ok(listing.includes(title))
+ assert.ok(collections([record]).recent.includes('href="'+file+'"'))
+ const body=html.match(/<article class="report">([\s\S]*?)<\/article>/)[1]
+ assert.doesNotMatch(body,/<a\b|href=|https?:|www\.|file:|\.docx|\.json|\.pdf|[a-z]:\\/i)
+ assert.equal(body.match(/<figure>/g).length,7)
+ assert.equal(body.match(/<figcaption>/g).length,7)
+ assert.equal(body.match(/<table>/g).length,2)
+ assert.equal(body.match(/<img [^>]+alt="[^"]+"/g).length,7)
+ for(const change of [{approved:false},{sources:[]},{report:[]},{report:[{heading:'Check',blocks:['https://example.org/']}]}]){
+  assert.throws(()=>collections([{...record,...change}]))
+ }
+})
 test('Homepage compressed size and script budgets',()=>{
  const size=f=>gzipSync(readFileSync('docs/'+f)).length
  const js=size('assets/site.js')+size('assets/confluence.js')

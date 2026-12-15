@@ -1,5 +1,6 @@
 import {statSync} from 'node:fs'
 import {esc,link,mast,section} from './layout.mjs'
+import {validateReport,reportArticle} from './report.mjs'
 
 const parts=[
  ['question','The question'],
@@ -17,6 +18,10 @@ function checkFields(item,allowed){
 }
 
 export function validateLog(r,requireText){
+ if('report' in r){
+  checkFields(r,['collection','slug','date','approved','title','summary','outcome','report'])
+  return validateReport(r,checkFields,requireText)
+ }
  checkFields(r,fields)
  requireText(r,parts.map(([key])=>key))
  if(!['Positive','Negative','Inconclusive'].includes(r.outcome))throw Error('Invalid experiment outcome')
@@ -45,6 +50,7 @@ export function logIndex(rows){
 }
 
 export function logArticle(r,metadata,archive,related){
+ if(r.report)return reportArticle(r)
  const figures=(r.figures||[]).map(f=>`<figure><img src="../${esc(f.src)}" alt="${esc(f.alt)}"><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')
  const sections=parts.map(([id,heading])=>{
   const paragraphs=r[id].trim().split(/\r?\n\s*\r?\n/).map(p=>`<p>${esc(p)}</p>`).join('')

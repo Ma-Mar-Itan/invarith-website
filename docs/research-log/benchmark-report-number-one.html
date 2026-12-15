@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark Report Number One — Invarith</title>
+<meta name="description" content="Eight Linux workers on one PC closely matched a pooled model’s accuracy on synthetic data. Adding workers took longer. On an even split, exchanging updates every tenth round cut training payload by 89.8% at a median cost of 0.16 percentage points.">
+<meta name="theme-color" content="#041da9">
+<link rel="canonical" href="https://ma-mar-itan.github.io/invarith-website/research-log/benchmark-report-number-one.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Benchmark Report Number One — Invarith">
+<meta property="og:description" content="Eight Linux workers on one PC closely matched a pooled model’s accuracy on synthetic data. Adding workers took longer. On an even split, exchanging updates every tenth round cut training payload by 89.8% at a median cost of 0.16 percentage points.">
+<meta property="og:image" content="https://ma-mar-itan.github.io/invarith-website/assets/social.jpg">
+<meta property="og:image:alt" content="Invarith. Many computers. One model.">
+<meta property="og:url" content="https://ma-mar-itan.github.io/invarith-website/research-log/benchmark-report-number-one.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body id="top" class="inside">
+<a href="#main" class="skip">Skip to content</a>
+<div class="top"><header class="wrap"><a class="brand" aria-label="Invarith home" href="../index.html"><svg viewBox="250 213 1573 330" fill="currentColor" aria-hidden="true"><path d="M362 219V324L301 279V259Z"/><path d="M300 295V487L256 457V325Z"/><path d="M361 322L418 366V488L361 537Z"/><path d="M498 305L527 326V382L430 475V405Z"/><path d="M602 306H640V457H602Z"/><path d="M681 306H713L800 398V306H838V457H805L717 367V457H681Z"/><path d="M858 306H900L952 404L1011 306H1053L965 457H941Z"/><path d="M1104 306H1125L1206 457H1166L1114 364L1058 457H1016Z"/><circle cx="1114" cy="419" r="10"/><path d="M1231 306H1332C1365 306 1384 326 1384 357C1384 385 1370 405 1345 413L1387 457H1343L1303 414H1265V457H1231V380H1330C1342 380 1348 372 1348 360C1348 348 1341 340 1330 340H1231Z"/><path d="M1426 306H1464V457H1426Z"/><path d="M1494 306H1631V339H1580V457H1543V339H1494Z"/><path d="M1662 306H1698V366H1780V306H1817V457H1780V399H1698V457H1662Z"/></svg></a>
+ <button hidden class="menu" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span></button>
+ <nav aria-label="Main" id="site-nav"><a href="../how-we-work.html">The lab</a><a href="../areas-of-research.html">Research</a><a href="../research-log.html" aria-current="location">Research Log</a><a href="../white-papers.html">White Papers</a><a href="../projects.html">Projects</a></nav></header></div>
+<main id="main"><article class="report">
+ <div class="mast"><div class="wrap"><time class="label" datetime="2026-12-15">15 December 2026</time>
+ <h1>Benchmark Report Number One</h1></div></div>
+ <section><h2>What we learned</h2>
+ <p>Eight Linux workers matched the pooled learner closely on the synthetic confirmation set. Across five paired seeds, the ring finished between 0.14 percentage points below and 0.06 points above the single Windows process. Adding workers on this PC slowed the Linux runs at the same draw budget. The median rose from 3.46 seconds with one worker to 82.56 seconds with eight.</p>
+<p>Sharing made its biggest difference when workers held very different examples. On the strongest skew, the ring gained 20.00 to 30.00 points over independent training followed by weight averaging. On an even split, sharing every tenth round saved 89.8% of training payload at a median cost of 0.16 points on new examples. Error-feedback compression saved 98.2% but exceeded the preset one-point loss limit.</p>
+<p>Every live run used one physical Windows PC. The Linux containers shared its CPU and memory. The modeled slow-link comparison was a separate simulation. The two-physical-host comparison was deferred.</p></section>
+<section><h2>How to read the comparisons</h2>
+ <p>The pooled process drew data from the whole training set. Each Linux worker trained its own model on its assigned shard. In the ring, each worker exchanged updates with two neighbors. Global scores evaluate the average of the workers’ weights. Independent workers only formed that average for evaluation and continued training on their own weights.</p>
+<p>Most synthetic runs used 200 rounds and 51,200 example draws. A draw counts one use of an example, including repeated use. Screening used 820 development examples and three matched initialization and partition seeds. Selected comparisons used five fresh seed pairs and the same sealed 10,000-example confirmation set. The report shows individual pairs and descriptive medians or ranges.</p>
+<p>In-run time includes training and scheduled evaluations. Submission-to-finish time includes launch and reporting. Training payload counts serialized sends, including retries. Evaluation traffic and packet framing are outside that measure. One mebibyte (MiB) is 1,048,576 bytes.</p></section>
+<section><h2>Adding workers on the same PC took longer</h2>
+ <p>The first pilot got 753 of 820 labels right in each arm at the same 51,200-draw budget. In-run time was 0.473 seconds in one Windows process and 83.407 seconds in the eight-worker ring. Later confirmation put the ring–pooled median gap at −0.05 points, with a range of −0.14 to +0.06. The ring also outscored independent learners on all five confirmation seeds, by 0.72 to 1.10 points.</p>
+<p>For a cleaner scaling comparison, we compared one, two, four and eight Linux workers on the same host. Each configuration drew 51,200 examples. Each increase in worker count took longer on each seed. Median times were 3.46, 34.22, 61.18 and 82.56 seconds. All four configurations passed 90% on all three development runs. The median time to that milestone rose from 2.07 seconds to 48.06 seconds.</p>
+<figure>
+ <div class="plot" tabindex="0" role="region" aria-label="Figure 1">
+ <img src="../assets/benchmark-one-fig-1.png" width="2080" height="897" loading="lazy" alt="On each of three seeds, elapsed time rose at every step from one to eight Linux workers. Development accuracy stayed near 90% to 92%."></div>
+ <figcaption><button type="button" hidden aria-expanded="false">Enlarge figure</button>Figure 1. Single-host Linux scaling on three matched seeds at 51,200 draws per run. Each line connects the same seed and partition seed. Accuracy uses 820 development examples. One and eight workers had median training payloads of 0 and 241.30 MiB, respectively.</figcaption>
+ </figure>
+<p>The Windows one-thread and eight-thread controls had median times of 0.465 and 0.616 seconds. The Linux scaling comparison holds the container runtime fixed. The number of workers changes the shard layout, local batch size and communication pattern. The pooled comparison also changes the operating system and learner implementation.</p></section>
+<section><h2>Denser networks brought workers closer together at higher cost</h2>
+ <p>The ring used two neighbors per worker, the hypercube used three and the full mesh used seven. All nine runs used the same draw budget, and each seed used the same shards across topologies. The ring was fastest in all three pairs. Neither denser layout improved final accuracy by more than 0.25 percentage points on any paired seed.</p>
+<div class="report-table" role="region" tabindex="0" aria-label="Eight workers on one PC, by network topology">
+  <table><caption>Eight workers on one PC, by network topology</caption>
+  <thead><tr><th scope="col">Topology</th><th scope="col">Neighbors</th><th scope="col">Accuracy (%)</th><th scope="col">In-run time (s)</th><th scope="col">Training (MiB)</th></tr></thead>
+  <tbody><tr><th scope="row">Ring</th><td>2</td><td>90.85</td><td>85.34</td><td>241.30</td></tr><tr><th scope="row">Hypercube</th><td>3</td><td>91.10</td><td>121.50</td><td>361.94</td></tr><tr><th scope="row">Full mesh</th><td>7</td><td>90.73</td><td>253.30</td><td>844.54</td></tr></tbody></table></div>
+<figure>
+ <div class="plot" tabindex="0" role="region" aria-label="Figure 2">
+ <img src="../assets/benchmark-one-fig-2.png" width="1792" height="1024" loading="lazy" alt="All three networks reached similar development accuracy. The ring used the least time and traffic, while the full mesh kept worker parameters closest to the average."></div>
+ <figcaption><button type="button" hidden aria-expanded="false">Enlarge figure</button>Figure 2. Archived topology curves for the eight-worker ring, hypercube and full mesh. Faint lines show individual seeds and solid lines join the per-evaluation medians. The lower row shows mean squared parameter distance from the average model. Cumulative payload includes training and evaluation.</figcaption>
+ </figure>
+<p>At the final evaluation the mesh sent 3.5 times the ring’s training payload. Greater agreement among worker models did not yield a consistent accuracy gain on this synthetic workload.</p></section>
+<section><h2>Uneven shards made sharing more valuable</h2>
+ <p>The strongest skew used a Dirichlet allocation with concentration 0.3. It changed both class proportions and shard sizes. Across three matched comparisons, sharing each round improved final accuracy by 20.98, 20.00 and 30.00 points over training independently and averaging weights for evaluation. The two arms used identical shards and draw counts within each seed. The seed with a six-row shard used 46,000 draws in each arm.</p>
+<p>In the frequency screen, extending the interval from every round to every fourth or tenth round cost a median 1.71 or 3.17 points on the strongly skewed split. The every-tenth-round skewed arm reached 90% on zero of three seeds. Its even-split counterpart reached 90% on all three seeds and had a median paired accuracy change of +0.37 points.</p>
+<figure>
+ <div class="plot" tabindex="0" role="region" aria-label="Figure 3">
+ <img src="../assets/benchmark-one-fig-3.png" width="2080" height="949" loading="lazy" alt="Sharing every round raised accuracy by 20 to 30 percentage points on strongly skewed shards. Increasing the interval hurt accuracy more on skewed shards than on even shards."></div>
+ <figcaption><button type="button" hidden aria-expanded="false">Enlarge figure</button>Figure 3. Left, eight-worker sharing versus averaged independent training on strongly skewed shards, paired by seed. Right, paired changes from the every-round reference within each split. Dots are seeds, orange bars are medians and the dashed line marks the one-point loss limit. All scores use the same 820-example development set.</figcaption>
+ </figure>
+<p>The every-tenth-round even split advanced to confirmation. The skewed comparisons remained development results, so the confirmed saving applies to the even split.</p></section>
+<section><h2>Only one communication candidate met the holdout rule</h2>
+ <p>The benchmark required a median drop of at most one accuracy point, a median cost saving of at least 20%, and complete peer exchange. For both confirmed candidates, the cost was training payload. Each candidate was compared with its own reference on five matched seeds using the sealed 10,000-example synthetic set.</p>
+<figure>
+ <div class="plot" tabindex="0" role="region" aria-label="Figure 4">
+ <img src="../assets/benchmark-one-fig-4.png" width="2080" height="910" loading="lazy" alt="Sharing every tenth round and Top-k with error feedback both cleared the payload target. Only every-tenth-round sharing stayed within the median one-point loss limit."></div>
+ <figcaption><button type="button" hidden aria-expanded="false">Enlarge figure</button>Figure 4. Every-tenth-round exchange versus every round on even shards, and 1% Top-k with error feedback versus FP32. In each panel, five dots represent individual seed pairs and orange bars mark medians. Dashed lines show the preset limits. All candidate runs recorded zero missed peers.</figcaption>
+ </figure>
+<p>Every-tenth-round exchange saved 89.8% of training payload at the median. Its paired accuracy changes ranged from −0.32 to +0.13 points, with a median of −0.16. Top-k with error feedback saved 98.2%, and its five accuracy differences ranged from −1.70 to −0.16 points. The median loss was 1.08 points, so it failed the accuracy rule.</p>
+<h3>What happened in the compression screen</h3>
+<p>FP16 sent 49.9% fewer training bytes than FP32 and produced identical development predictions on three paired seeds. Its paired in-run change ranged from 3.18 seconds faster to 5.94 seconds slower. Plain 1% Top-k discarded most update entries and lost 35.61 to 38.90 points. Error feedback carried omitted entries forward and narrowed the screen loss to 0.00–2.07 points. FP16 was eligible in screening. The campaign advanced the eligible option with the largest payload saving, so FP16 has no matched sealed-holdout comparison in this archive.</p>
+<p>A separate Windows microbenchmark timed 1,728 codec operations per method on weight changes derived from archived checkpoints. FP16 used smaller messages but its median sender-side call took 708 microseconds versus 316 for FP32. That call included a local decode and error calculation. This timing measures codec work outside the Linux training runs.</p></section>
+<section><h2>A slow worker or link increased run time</h2>
+ <p>The same eight-worker ring ran clean, with one worker held to a quarter CPU, or with a 100 ms delay on traffic in each direction along that worker’s two links. Median run times were 81.78 seconds clean, 101.75 seconds with delay and 186.99 seconds with the CPU limit. Kernel snapshots captured the applied delay rules and traffic counters.</p>
+<figure>
+ <div class="plot" tabindex="0" role="region" aria-label="Figure 5">
+ <img src="../assets/benchmark-one-fig-5.png" width="1270" height="530" loading="lazy" alt="All three matches took longest with the quarter-CPU worker. The 100 ms links also increased time relative to the clean ring."></div>
+ <figcaption><button type="button" hidden aria-expanded="false">Enlarge figure</button>Figure 5. Archived live impairment figure. The lines join matches by initialization and partition seed. The right panel shows the 95th percentile of the recorded round interval for each run. The delayed links and quarter-CPU worker are separate conditions on the same physical PC.</figcaption>
+ </figure>
+<p>Across the six comparisons, the delayed and throttled runs made the same 820 development predictions as their clean reference. The quarter-CPU arm recorded two early missed peer updates in each of seeds two and three. This result describes the achieved quality and slower runtime for those runs.</p></section>
+<section><h2>More frequent checkpoints reduced the work replayed</h2>
+ <p>The operator requested the controlled interruption after round 130. Each of the eight workers resumed from the latest checkpoint they had all completed. At a 20-round checkpoint interval, the runs repeated 0, 0 and 20 completed rounds. At a 100-round interval, they repeated 43, 45 and 37. These counts use the last fully recorded round before stopping.</p>
+<figure>
+ <div class="plot" tabindex="0" role="region" aria-label="Figure 6">
+ <img src="../assets/benchmark-one-fig-6.png" width="2080" height="884" loading="lazy" alt="Checkpoints every 20 rounds reduced replay in all three pairs. Time from the stop to the first complete resumed round was longer for that schedule in each pair."></div>
+ <figcaption><button type="button" hidden aria-expanded="false">Enlarge figure</button>Figure 6. Six controlled restarts, three per checkpoint interval. Lines identify the same seed across intervals. Stop-to-complete-round time includes export of interrupted-run evidence and ends when the last worker records its first complete resumed round. It measures a different part of recovery from the replayed-round count.</figcaption>
+ </figure>
+<p>All six restarted models matched the uninterrupted predictions and named tensor bytes. In 23 of 48 worker-file comparisons, file bytes differed only because metadata keys were ordered differently. The separate fixed-seed replay also matched all eight final tensors and its prediction vector.</p>
+<p>In uninterrupted runs the 20-round schedule exported 80 model files (6.05 MiB), compared with 16 files (1.21 MiB) at 100 rounds. Timing differences varied by seed. In one separate abrupt-outage drill, training resumed from round 120 after the controller reported round 140. The first resumed measurement arrived after 55.19 seconds and independent verification finished after 115.16 seconds. The drill matched all eight reference tensors and the prediction vector.</p></section>
+<section><h2>The ring scored higher on two of three image tests</h2>
+ <p>The Fashion-MNIST comparison used 55,000 official training images, 5,000 separate validation images and the official 10,000-image test set. The two pilot models each scored 10.08% on validation at 3,072 draws. The main comparison used 30,720 draws per run. Neither arm reached the 75% validation target on any of the three seeds.</p>
+<figure>
+ <div class="plot" tabindex="0" role="region" aria-label="Figure 7">
+ <img src="../assets/benchmark-one-fig-7.png" width="2080" height="884" loading="lazy" alt="The ring scored higher on two of the three Fashion-MNIST test pairs and took longer than the pooled process on all three."></div>
+ <figcaption><button type="button" hidden aria-expanded="false">Enlarge figure</button>Figure 7. Three seed-matched Fashion-MNIST comparisons at 30,720 draws. Accuracy uses the official test set and the timing panel includes scheduled validation. The pooled Windows process and eight Linux containers all ran on the same PC.</figcaption>
+ </figure>
+<p>The official-test gaps were +5.01, −0.54 and +5.15 points for the ring relative to the pooled model. Median in-run times were 327.26 seconds for the ring and 55.07 seconds for the pooled process. The ring sent 3,088.59 MiB of training payload at the median. The three test pairs show mixed accuracy outcomes, and the comparison changes the operating system, learner organization and communication.</p>
+<p>An initial pooled run failed score reconciliation when a change in evaluation thread count shifted one development prediction. The campaign retained that attempt and used the recorded training thread count for native validation checks. The official test used one evaluation thread for both arms.</p></section>
+<section><h2>What the simulator and local link probe measured</h2>
+ <h3>Modeled slow links</h3>
+<p>The simulation used the same eight-worker ring for 80 modeled ticks per seed. It applied 750 ms of modeled delay in each direction on incident links. The bounded-staleness policy could reuse an update up to one tick old and blocked a worker when no eligible update was available. Synchronous exchange waited for current updates.</p>
+<div class="report-table" role="region" tabindex="0" aria-label="Simulated slow links over 80 ticks per seed">
+  <table><caption>Simulated slow links over 80 ticks per seed</caption>
+  <thead><tr><th scope="col">Modeled policy</th><th scope="col">Draws</th><th scope="col">Accuracy (%)</th><th scope="col">Blocked worker ticks</th><th scope="col">Sum of link wait (s)</th></tr></thead>
+  <tbody><tr><th scope="row">Synchronous</th><td>20,480</td><td>89.15</td><td>0</td><td>60</td></tr><tr><th scope="row">Bounded staleness</th><td>14,144</td><td>87.20</td><td>198</td><td>0</td></tr></tbody></table></div>
+<p>Values are medians across three seeds. Bounded staleness scored lower in all three matched seeds at the fixed tick budget and drew fewer examples. Its zero summed modeled link wait accompanies 198 blocked worker ticks per run. These simulation counters describe different events. The measured elapsed time on the host and the behavior of a physical network are separate quantities.</p>
+<h3>Two-worker reference on the same physical PC</h3>
+<p>The three two-worker reference runs drew 51,200 examples per run, with a median 90.24% development accuracy, 34.70 seconds of in-run time and 30.16 MiB of training payload. The older two-worker runs from the scaling experiment produced the same development predictions in all three matches.</p>
+<p>An unloaded Docker-bridge probe measured a median round trip of 0.120 ms in one direction and 0.100 ms in the other, with 30 measurements per direction. Three bulk transfers per direction gave median rates of 4,526 and 9,282 Mbit/s. The probe used the local bridge without concurrent training, and there is no measured two-host comparison.</p></section>
+<section><h2>Evidence quality and scope</h2>
+ <p>The frozen campaign audit reported 155 verified planned condition records. The attempt ledger has 163 rows. It includes those 155 planned records, one additional abrupt-outage training record, two pre-repair qualification successes and five failed attempts. The initial synthetic pilot has its own record outside the campaign ledger. Link calibration is a separate probe.</p>
+<p>The five failed ledger rows capture a malformed worker response, a contaminated run with overlapping worker processes, a stalled local-only retry, a worker readiness rejection and the Fashion-MNIST scoring mismatch. The campaign also archived startup failures before training. Repaired successful attempts support the comparisons. The archived source inventory documents 12 file-by-session hash mismatches in two driver files, so the archived working copy does not reproduce all historical driver versions verbatim.</p>
+<p>The analysis for this review recomputed paired outcomes from saved run summaries and rescored all 41 sealed prediction vectors against archived labels. We checked figure inputs and verified the original archive against its 8,580-entry manifest. We also compared the named tensor bytes and development predictions in all eight archived recovery and replay comparisons. The traceability audit links each finding to its source and documents the timing definitions.</p>
+<h3>Limits on interpretation</h3>
+<p>The benchmark used one physical machine, a small generated classification workload and one small image-model comparison. It establishes no measured speedup or fault tolerance across physical hosts. The reported ranges describe the particular paired seeds. The shared evaluation examples and small seed counts limit what these data can say about repeat performance. The skewed sharing settings, FP16 and denser topologies have development comparisons only. The abrupt outage records a single drill.</p></section>
+ </article></main>
+<footer><div class="wrap"><div><a class="brand" aria-label="Invarith home" href="../index.html"><svg viewBox="250 213 1573 330" fill="currentColor" aria-hidden="true"><path d="M362 219V324L301 279V259Z"/><path d="M300 295V487L256 457V325Z"/><path d="M361 322L418 366V488L361 537Z"/><path d="M498 305L527 326V382L430 475V405Z"/><path d="M602 306H640V457H602Z"/><path d="M681 306H713L800 398V306H838V457H805L717 367V457H681Z"/><path d="M858 306H900L952 404L1011 306H1053L965 457H941Z"/><path d="M1104 306H1125L1206 457H1166L1114 364L1058 457H1016Z"/><circle cx="1114" cy="419" r="10"/><path d="M1231 306H1332C1365 306 1384 326 1384 357C1384 385 1370 405 1345 413L1387 457H1343L1303 414H1265V457H1231V380H1330C1342 380 1348 372 1348 360C1348 348 1341 340 1330 340H1231Z"/><path d="M1426 306H1464V457H1426Z"/><path d="M1494 306H1631V339H1580V457H1543V339H1494Z"/><path d="M1662 306H1698V366H1780V306H1817V457H1780V399H1698V457H1662Z"/></svg></a><p>Independent research in decentralized machine learning.</p></div>
+<nav aria-label="Footer"><a href="../how-we-work.html">The lab</a><a href="../areas-of-research.html">Research</a><a href="../research-log.html" aria-current="location">Research Log</a><a href="../white-papers.html">White Papers</a><a href="../projects.html">Projects</a></nav><a class="back" href="#top">Back to top ↑</a></div></footer>
+</body></html>

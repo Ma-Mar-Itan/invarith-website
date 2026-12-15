@@ -16,6 +16,16 @@ header.addEventListener('keydown',e=>{
 })
 nav.addEventListener('click',()=>setOpen(false))
 const demo=document.querySelector('.example')
+for(const button of document.querySelectorAll('.report figure button')){
+ const plot=button.closest('figure').querySelector('.plot')
+ button.hidden=false
+ button.addEventListener('click',()=>{
+  const large=plot.classList.toggle('large')
+  button.setAttribute('aria-expanded',String(large))
+  button.textContent=large?'Fit to page':'Enlarge figure'
+  if(large)plot.focus({preventScroll:true})
+ })
+}
 if(demo){
  const buttons=[...demo.querySelectorAll('.steps button')]
  const text=[...demo.querySelectorAll('.caption p')]
