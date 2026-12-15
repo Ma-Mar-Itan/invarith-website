@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
+import {createHash} from 'node:crypto'
 import {layout,origin,pages} from '../src/layout.mjs'
 import {collections} from '../src/archive.mjs'
 
@@ -11,11 +12,13 @@ const prefix=new URL(origin).pathname
 
 test('Every generated page has one primary heading, correct sitemap policy and working local links',()=>{
  const sitemap=read('sitemap.xml')
+ const cssVersion=createHash('sha256').update(read('assets/site.css').replaceAll('\r\n','\n')).digest('hex').slice(0,12)
  for(const file of [...pages.map(([file])=>file),...collections(records).details.map(r=>r.file)]){
   const html=read(file)
   assert.equal(html.match(/<h1\b/g)?.length,1,file)
   assert.match(html,/<title>[^<]+<\/title>/)
   const base=file==='404.html'?prefix:file.includes('/')?'../':''
+  assert.ok(html.includes(`<link rel="stylesheet" href="${base}assets/site.css?v=${cssVersion}">`),file+' current stylesheet')
   const current=file==='research-log.html'?' aria-current="page"':file.startsWith('research-log/')?' aria-current="location"':''
   const logLink=`<a href="${base}research-log.html"${current}>Research Log</a>`
   assert.equal(html.split(logLink).length-1,2,file+' header and footer')

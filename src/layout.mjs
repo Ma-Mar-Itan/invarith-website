@@ -1,5 +1,8 @@
 import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 const logo=readFileSync('src/wordmark.svg','utf8')
+// Change the cache key when the CSS changes, independent of checkout line endings.
+const cssVersion=createHash('sha256').update(readFileSync('public/assets/site.css','utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,12)
 export const origin=process.env.SITE_URL||'https://ma-mar-itan.github.io/invarith-website/'
 if(!origin.endsWith('/'))throw Error('SITE_URL needs a trailing slash')
 export const pages=[
@@ -41,7 +44,7 @@ ${noindex?'<meta name="robots" content="noindex">':'<link rel="canonical" href="
 <meta property="og:url" content="${canonical}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}assets/favicon.svg">
-<link rel="stylesheet" href="${base}assets/site.css">
+<link rel="stylesheet" href="${base}assets/site.css?v=${cssVersion}">
 <script defer src="${base}assets/site.js"></script>
 ${home?'<script defer src="assets/confluence.js"></script>':''}</head>
 <body id="top" class="${home?'home':'inside'}">
