@@ -7,7 +7,7 @@ import {collections} from './src/archive.mjs'
 
 const archive=collections(JSON.parse(readFileSync('src/content.json','utf8')))
 const templates=[{body:home(archive.recent)},{body:lab},{body:research(archive.related)},
- archive.index('white-papers'),archive.index('projects'),
+ archive.index('research-log'),archive.index('white-papers'),archive.index('projects'),
  {body:recovery(false,''),noindex:true},{body:recovery(true,new URL(origin).pathname),noindex:true}]
 const routes=pages.map(([file,title,description],i)=>({file,title,description,...templates[i]})).concat(archive.details)
 const files=new Map(routes.map(r=>[r.file,layout(r)]))

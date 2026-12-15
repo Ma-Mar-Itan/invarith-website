@@ -19,13 +19,36 @@ Open [the local preview](http://127.0.0.1:4173/invarith-website/). Run the build
 - `src/layout.mjs` defines the site URL, navigation, metadata and common layout.
 - `src/home.mjs` and `src/pages.mjs` contain the main pages and research questions.
 - `public/assets/` holds the motion renderer, scripts, styles, icon and images.
-- `src/archive.mjs` validates and renders approved items in `src/content.json`.
+- `src/archive.mjs` and `src/research-log.mjs` validate and render approved items in `src/content.json`.
 
 ## Publish
 
 This repository is public. Keep unpublished drafts, raw data, private contact information and credentials outside the repository. Everything in `public/` ships to the site.
 
-Each archive entry needs `approved` set to true, a unique lowercase hyphenated `slug`, `title`, `summary`, an ISO calendar `date` and a nonempty `sections` array with `heading` and `body` strings. Use plain text. Include enough detail to assess the work, conditions, uncertainty and limitations.
+Each archive entry needs `approved` set to true, a unique lowercase hyphenated `slug`, `title`, `summary` and an ISO calendar `date`. Use plain text. Include enough detail to assess the work, conditions, uncertainty and limitations.
+
+### Research Log
+
+Prepare each article privately from the checked experiment report. Verify all numbers, comparisons, units and figure captions against the original outputs. Keep raw logs, drafts, private links, identifiers and review notes outside this repository. The build checks structure and the release flag. It cannot verify scientific accuracy or consent.
+
+Once cleared for public release, append one object to the array in `src/content.json`. Use `collection` set to `"research-log"` and the common fields above. Use a stable slug and the publication date in `YYYY-MM-DD` format, no later than today in UTC. Use a short summary that states the finding in context. Supply all six additional fields below. Separate paragraphs with blank lines.
+
+| Field | Content |
+| --- | --- |
+| `outcome` | Exactly `Positive`, `Negative` or `Inconclusive` relative to the question tested |
+| `question` | What the experiment asked and why the answer matters |
+| `method` | Setup, data, baseline, controls, evaluation and number of runs |
+| `evidence` | Observations with units, denominators, comparison values and uncertainty where available |
+| `result` | Interpretation supported by those observations |
+| `limits` | Scope, uncertainty and unresolved questions |
+
+Optional arrays are `sources` with objects containing `label` and a public HTTPS `url`, `figures` with `src`, `alt` and `caption`, `questions` with existing research question IDs, and `related` with other public entry slugs. Store only approved, sanitized figures under `public/assets/`. Reference each as `assets/<filename>.webp`, `.png` or `.jpg` using lowercase letters, digits, underscores and hyphens. Check links manually.
+
+Run the build and tests above. Preview `research-log.html` and `research-log/<slug>.html`. The build generates both pages, recent work, links and sitemap entries. The empty log stays out of the sitemap. Update an existing record in place to preserve its permalink. Review the Git diff, commit the content, any approved figures and regenerated `docs/` together, then push to `main`. Verify the deployed article and its link from the log before sharing the URL.
+
+### Papers and projects
+
+These two collections also need a nonempty `sections` array with `heading` and `body` strings.
 
 - Use collection `white-papers` with ordered `authors` and `version`. Optional fields include `pdf` relative to `public/` under `assets/`, a DOI URL, `references` and `history` as lists of strings.
 - Use collection `projects` with `type`, `scope`, `limits` and a `status` of Prototype, Released or Archived. The date is the last substantive update. Include test conditions and reproducibility details in the sections. Mark simulations explicitly.

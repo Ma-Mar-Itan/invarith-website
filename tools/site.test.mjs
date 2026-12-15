@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
-import {origin,pages} from '../src/layout.mjs'
+import {layout,origin,pages} from '../src/layout.mjs'
 import {collections} from '../src/archive.mjs'
 
 const read=f=>readFileSync('docs/'+f,'utf8')
@@ -15,6 +15,10 @@ test('Every generated page has one primary heading, correct sitemap policy and w
   const html=read(file)
   assert.equal(html.match(/<h1\b/g)?.length,1,file)
   assert.match(html,/<title>[^<]+<\/title>/)
+  const base=file==='404.html'?prefix:file.includes('/')?'../':''
+  const current=file==='research-log.html'?' aria-current="page"':file.startsWith('research-log/')?' aria-current="location"':''
+  const logLink=`<a href="${base}research-log.html"${current}>Research Log</a>`
+  assert.equal(html.split(logLink).length-1,2,file+' header and footer')
   assert.equal(sitemap.includes('<loc>'+origin+(file==='index.html'?'':file)+'</loc>'),!html.includes('content="noindex"'))
   for(const [,ref] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)){
    const url=new URL(ref,origin+file)
@@ -24,6 +28,47 @@ test('Every generated page has one primary heading, correct sitemap policy and w
    assert.ok(existsSync('docs/'+target),file+' → '+ref)
    if(url.hash)assert.ok(read(target).includes('id="'+url.hash.slice(1)+'"'),ref)
   }
+ }
+})
+test('Research Log archive, metadata, outcome labels and permalinks',()=>{
+ const empty=collections([]).index('research-log')
+ assert.equal(empty.noindex,true)
+ assert.match(empty.body,/No entries yet/)
+ assert.doesNotMatch(empty.body,/class="row"/)
+ const items=['Positive','Negative','Inconclusive'].map((outcome,i)=>({
+  collection:'research-log',slug:'test-'+i,date:'2000-01-0'+(i+1),approved:true,outcome,
+  title:'<Title>',summary:'Summary',question:'Question',method:'Method',evidence:'A < B\n\nSecond paragraph',
+  result:'Result',limits:'Limits',questions:['local-data'],sources:[{label:'A & B',url:'https://example.org/'}]
+ }))
+ const preview=collections(items)
+ const index=preview.index('research-log')
+ assert.equal(index.noindex,false)
+ assert.doesNotMatch(index.body,/No entries yet/)
+ assert.deepEqual(preview.details.map(d=>d.file),[2,1,0].map(i=>'research-log/test-'+i+'.html'))
+ for(const d of preview.details){
+  for(const html of [preview.recent,index.body,preview.related('local-data')])assert.ok(html.includes('href="'+d.file+'"'))
+  const html=layout(d)
+  assert.ok(html.includes('rel="canonical" href="'+origin+d.file+'"'))
+  assert.match(html,/href="\.\.\/research-log\.html" aria-current="location"/)
+  assert.match(html,/<h1>&lt;Title&gt;<\/h1>/)
+  assert.match(html,/A &lt; B<\/p><p>Second paragraph/)
+  assert.match(html,/A &amp; B/)
+  assert.equal((html.match(/<section id=/g)||[]).length,5)
+ }
+ for(const {outcome} of items)assert.ok(index.body.includes(outcome))
+})
+test('Research Log rejects unchecked, incomplete and malformed entries',()=>{
+ const item={collection:'research-log',slug:'test',date:'2000-01-01',approved:true,outcome:'Negative',
+  title:'Title',summary:'Summary',question:'Question',method:'Method',evidence:'Evidence',result:'Result',limits:'Limits'}
+ for(const key of Object.keys(item)){
+  const copy={...item}
+  delete copy[key]
+  assert.throws(()=>collections([copy]),key)
+ }
+ for(const change of [{approved:false},{approved:'true'},{outcome:'Pending'},{evidence:'  '},{notes:'Unrecognized field'},
+  {figures:[{src:'../draft.png',alt:'A',caption:'B'}]},{figures:[{src:'assets/does-not-exist.png',alt:'A',caption:'B'}]},
+  {sources:[{label:'Test',url:'file:///private'}]},{sources:[{label:'Test',url:'https://name:secret@example.org/'}]}]){
+  assert.throws(()=>collections([{...item,...change}]))
  }
 })
 test('Homepage compressed size and script budgets',()=>{

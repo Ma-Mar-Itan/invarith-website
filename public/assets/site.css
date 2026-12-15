@@ -91,6 +91,9 @@ figcaption{margin-top:1.4em;color:#4d5979;font-size:.86em}
 .article details a,.article .text-link,.copy>.text-link{display:flex;width:fit-content}
 .article details a{color:var(--link);padding:.5em 0}
 .article summary{cursor:pointer}
+.log-entry figure img{display:block;width:100%;height:auto}
+.log-entry li a{color:var(--link);text-decoration:underline}
+.log-entry> .text-link:last-child{margin-top:3rem;padding-top:1.5rem;border-top:var(--rule)}
 .recent>.text-link{margin-right:2em}
 footer{background:#061855;padding-block:4.2rem;font-size:1rem}
 footer .wrap{display:flex;align-items:flex-start;justify-content:space-between;gap:2rem;flex-wrap:wrap}

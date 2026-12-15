@@ -6,6 +6,7 @@ export const pages=[
  ['index.html','Home','Invarith is an R&D startup advancing decentralized swarm learning. Discover how independent computers can contribute to a shared model.'],
  ['how-we-work.html','The lab','How Invarith chooses research questions, designs comparisons and evaluates evidence in decentralized machine learning.'],
  ['areas-of-research.html','Research','Explore decentralized swarm learning through an example and questions about device speeds, communication delays and local data.'],
+ ['research-log.html','Research Log','Invarith’s experiment notes on decentralized learning, including methods, evidence, limitations and positive, negative or inconclusive results.'],
  ['white-papers.html','White Papers','White papers from Invarith on decentralized machine learning.'],
  ['projects.html','Projects','Public projects from Invarith, including experiments and prototypes.'],
  ['contact.html','Looking for Invarith?','Find the lab and its research.'],
@@ -19,7 +20,7 @@ export function layout({file,title,description,body,noindex=false,parent}){
  const home=file==='index.html'
  const pageTitle=home?'Invarith — Decentralized swarm learning':title+' — Invarith'
  const canonical=origin+(home?'':file)
- const items=pages.slice(1,5).map(([path,label])=>`<a href="${base+path}"${path===file?' aria-current="page"':parent===path?' aria-current="location"':''}>${label}</a>`).join('')
+ const items=pages.slice(1,6).map(([path,label])=>`<a href="${base+path}"${path===file?' aria-current="page"':parent===path?' aria-current="location"':''}>${label}</a>`).join('')
  const brand=`<a class="brand" aria-label="Invarith home" href="${base}index.html">${logo}</a>`
  const header=`<header class="wrap">${brand}
  <button hidden class="menu" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span></button>
