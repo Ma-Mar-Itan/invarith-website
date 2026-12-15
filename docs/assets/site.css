@@ -91,6 +91,14 @@ figcaption{margin-top:1.4em;color:#4d5979;font-size:.86em}
 .article details a,.article .text-link,.copy>.text-link{display:flex;width:fit-content}
 .article details a{color:var(--link);padding:.5em 0}
 .article summary{cursor:pointer}
+.log-entry>p:not(.label),:is(.log-entry,.report)>section>p{
+ text-align:justify;
+ text-align-last:start;
+ hyphens:auto;
+}
+@media(max-width:400px){
+ .report>section>p{font-size:1rem}
+}
 .log-entry figure img{display:block;width:100%;height:auto}
 .log-entry li a{color:var(--link);text-decoration:underline}
 .log-entry> .text-link:last-child{margin-top:3rem;padding-top:1.5rem;border-top:var(--rule)}
